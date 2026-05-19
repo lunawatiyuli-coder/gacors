@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Input Transfer</title>
+
+<style>
+
+body{
+  background:#0f172a;
+  color:white;
+  font-family:Arial;
+  padding:30px;
+}
+
+textarea{
+  width:100%;
+  height:250px;
+  padding:15px;
+  font-size:16px;
+}
+
+button{
+  margin-top:15px;
+  padding:12px 20px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Input Data Transfer</h2>
+
+<textarea id="data" placeholder="BCA 8380527180 Kesya Lyana Sutarna 7000"></textarea>
+
+<br>
+
+<button onclick="kirim()">Kirim</button>
+
+<script>
+
+const url = "https://script.google.com/macros/s/AKfycbxhn3CSsAZEMNCD82ZW56W7ZUjkRSNNHjIMKjBFHe9cMuKJ290vMjR4ygkYG0ebywAPiQ/exec";
+
+async function kirim(){
+
+  let input = document.getElementById("data").value.trim();
+
+  let lines = input.split("\n");
+
+  let hasil = [];
+
+  lines.forEach(line => {
+
+    line = line.trim();
+
+    if(line == "") return;
+
+    let parts = line.split(/\s+/);
+
+    // kata pertama
+    let bank = parts[0];
+
+    // angka kedua
+    let rekening = parts[1];
+
+    // nominal terakhir
+    let nominal = parts[parts.length - 1];
+
+    // nama di tengah
+    let nama = parts.slice(2, -1).join(" ");
+
+    hasil.push({
+      bank,
+      rekening,
+      nama,
+      nominal
+    });
+
+  });
+
+  try{
+
+    let res = await fetch(url,{
+      method:"POST",
+      body: JSON.stringify(hasil)
+    });
+
+    let data = await res.text();
+
+    console.log(data);
+
+    alert("Berhasil kirim");
+
+  }catch(err){
+
+    console.log(err);
+
+    alert("Gagal kirim");
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
